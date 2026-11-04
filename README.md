@@ -36,7 +36,9 @@ The existing player and browser controls remain responsible for entering PiP.
 
 ## Build and test locally
 
-Requirements: Node.js 22+, npm, and, for behavior tests, FFmpeg and Playwright Firefox.
+Requirements: Node.js 22+, npm, and, for behavior tests, FFmpeg with the `libvpx`
+and `libopus` encoders and Playwright Firefox. FFmpeg creates the synthetic test
+clip on the first run. The desktop test server needs local port 8765 to be free.
 
 ```sh
 npm ci
@@ -85,26 +87,36 @@ References: [submission](https://extensionworkshop.com/documentation/publish/sub
 
 ## Android emulator test
 
-`scripts/android-test.mjs` requires Firefox for Android, ADB, and geckodriver. It
+`scripts/android-test.mjs` requires Firefox for Android installed on a running
+dedicated emulator, ADB, geckodriver, and FFmpeg as above. Local port 8766 must be
+free. It
 uses a **browser profile that is deleted after testing**. Geckodriver resets
 Firefox's app data on the emulator at startup. Run this test only on a dedicated
 emulator without personal Firefox data, never on your everyday phone. Do not run
 other tests on the same emulator at the same time.
 
-Local test inputs are ignored and are not included in the repository:
+The following versions are historical test inputs, not a claim that these tools
+are the latest releases. Local inputs are ignored and are not included in the
+repository:
 
 - `work/firefox.apk`: Firefox for Android 158.0.2, x86_64, from Mozilla's release server.
 - `work/geckodriver`: geckodriver 0.37.1 from its official release.
 - `work/ublock.xpi`: signed uBlock Origin 1.75.0.
 
 ```sh
+npm ci
 npm run build
 export PATH="/path/to/android-sdk/platform-tools:$PATH"
 export ADB="/path/to/android-sdk/platform-tools/adb"
 export GECKODRIVER="$PWD/work/geckodriver"
 export ANDROID_SERIAL=emulator-5554
+"$ADB" -s "$ANDROID_SERIAL" install -r work/firefox.apk
 npm run test:android
 ```
+
+Prepare the APK, executable geckodriver binary, and signed `work/ublock.xpi`
+before running these commands. The script does not download them or install the
+Firefox APK itself. Use a Firefox APK matching the emulator's architecture.
 
 The test installs uBlock Origin and this extension, dismisses native installation
 prompts, and checks a local clip inside a frame from another origin. It requires
@@ -142,7 +154,7 @@ universally overridden.
 If a previously playing fullscreen video reports `MEDIA_ERR_DECODE`, the
 extension can reload a JW Player item through the existing player API when its
 playlist contains exactly one item. An unencrypted video loaded directly over
-HTTP can instead recover through its native loading function. After playback
+HTTP or HTTPS can instead recover through its native loading function. After playback
 resumes, the extension restores the previous position. This may cause a brief
 interruption without reloading the entire page. It neither inspects media content
 nor logs or stores stream addresses.
@@ -158,7 +170,7 @@ the video is loading is respected too. Persistent errors or missing playback do
 not cause unlimited restarts.
 
 Firefox and Android create the floating window. A browser extension cannot press
-Android Home itself. Closed shadow-DOM players and specialized canvas or DRM
+Android Home itself. Videos inside shadow DOM and specialized canvas or DRM
 players are not supported.
 
 With the screen off or locked, audio can continue, but the PiP picture is not

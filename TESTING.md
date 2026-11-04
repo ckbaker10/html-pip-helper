@@ -1,5 +1,9 @@
 # Test report: 2026-10-22
 
+This report records the historical checks on the dates shown below. Its tool
+versions, device observations, and package hashes are evidence for those runs;
+they do not describe a fresh run against every subsequent dependency update.
+
 ## Published package: 2026-10-26
 
 Version 0.1.3 is published on [Firefox Add-ons](https://addons.mozilla.org/de/firefox/addon/html-pip-helper/).
@@ -125,7 +129,9 @@ before publication; they contain no tested page, stream address, or credentials.
 
 ## Reproduce the automated checks
 
-From the repository directory with Node.js 22 or newer:
+From the repository directory with Node.js 22 or newer and FFmpeg with `libvpx`
+and `libopus` encoders available on `PATH` (or specified by `FFMPEG`). Local port
+8765 must be free:
 
 ```sh
 npm ci
